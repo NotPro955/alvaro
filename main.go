@@ -6,10 +6,11 @@ import (
 	"net"
 	"os"
 
+	"github.com/NotPro955/alvaro/backend"
 	"github.com/NotPro955/alvaro/client"
 )
 
-var backends = []string{"127.0.0.1:9001", "127.0.0.1:9002"}
+var list = []string{"127.0.0.1:9001", "127.0.0.1:9002"}
 
 func main() {
 	godotenv.Load()
@@ -18,6 +19,9 @@ func main() {
 	if port == "" {
 		panic("PORT IS required")
 	}
+	fmt.Println("starting alvaro...")
+
+	backends := backend.LoadBackends(list)
 
 	listener, err := net.Listen("tcp", ":"+port)
 	if err != nil {
@@ -32,7 +36,9 @@ func main() {
 			fmt.Println("Client connection error: %v", err)
 			continue
 		}
+		cli := client.NewClient(conn)
 
-		go client.Proxy(conn, backends[0])
+		srv := backend.Selection(backends)
+		go cli.Proxy(srv)
 	}
 }
